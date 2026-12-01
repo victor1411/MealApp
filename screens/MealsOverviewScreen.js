@@ -1,9 +1,8 @@
 import {useLayoutEffect} from 'react';
-import {View, FlatList, StyleSheet } from 'react-native'
 
 import {MEALS, CATEGORIES} from '../data/dummy-data'
 
-import MealItem from '../components/MealItem'
+import MealList from '../components/MealsList/MealList'
 
 /* MealsOverviewScreen is registered with Stack.Screen 
 that is where we got the navigation prop and route prop  */
@@ -31,42 +30,8 @@ function MealsOverviewScreen({ route, navigation }) {
             title: categoryTitle
         })
     }, [catId, navigation])
+
+    return <MealList items={displayedMeals} />
     
-
-    function renderMealItem(itemData) {
-        const item = itemData.item;
-
-        const mealItemProps = {
-            id: item.id,
-            title: item.title,
-            imageUrl:item.imageUrl,
-            affordability: item.affordability,
-            complexity: item.complexity,
-            duration: item.duration,
-        };
-        /* this ... is a spread operator you telling the
-        mealItemProps object to open and dump each key as a 
-        separate prop  */
-        return  <MealItem  {...mealItemProps}/>;
-    }
-
-    return(
-        <View style ={styles.container}>
-            <FlatList 
-            data={displayedMeals} 
-            keyExtractor={(item) => item.id} 
-            renderItem= {renderMealItem}
-            />
-        </View>
-    )
 }
-
-
-export default  MealsOverviewScreen
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1, //take all the avaiable space
-        padding:16
-    },
-})
+export default  MealsOverviewScreen;

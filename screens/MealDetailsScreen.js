@@ -1,30 +1,49 @@
-import {useLayoutEffect} from 'react'
+import {useLayoutEffect, useContext} from 'react'
 import {View, Text, Image, StyleSheet, ScrollView} from 'react-native'
-
+import {useSelector, useDispatch} from 'react-redux'
 import {MEALS} from '../data/dummy-data'
 
 import MealDetails from '../components/MealDetails'
 import Subtitle from '../components/MealDetail/Subtitle'
 import List from '../components/MealDetail/List'
 import IconButton from '../components/IconButton'
+import {addFavorites, removeFavorites} from '../store/redux/favorites'
+// import {FavoritesContext} from '../store/context/favorites-context'
 
 
 function  MealDetailsScreen ({route, navigation}) {
+    // const favoriteMealsCtx = useContext(FavoritesContext)
+
+    const favoriteMealIds = useSelector((state) => state.favoriteMeals.ids)
+
+    const dispatch = useDispatch();
+
     const mealId = route.params.mealId;
 
     const selectedMeal = MEALS.find((meal) => meal.id === mealId)
 
-    function headerButtonPressHandler() {
-        console.log("pressed!")
+    const mealsFavorite = favoriteMealIds.includes(mealId)
+
+    function changeFavoriteStatusHandler() {
+        if(mealsFavorite){
+            dispatch(removeFavorites({id: mealId}));
+            // favoriteMealsCtx.removeFavorite(mealId)
+        } else {
+            dispatch(addFavorites({id: mealId}));
+            // favoriteMealsCtx.addFavorite(mealId)
+        }
     }
 
     useLayoutEffect(() => {
         navigation.setOptions({
             headerRight: () => {
-                return <IconButton icon= 'star-sharp' color ='white' onPress= {headerButtonPressHandler} />
+                return <IconButton 
+                icon= {mealsFavorite ?'star':'star-outline'} 
+                color ='white' 
+                onPress= {changeFavoriteStatusHandler} />
             }
         })
-    }, [navigation, headerButtonPressHandler]);
+    }, [navigation, changeFavoriteStatusHandler]);
 
     return (
     <ScrollView style = {styles.rootContainer}>
